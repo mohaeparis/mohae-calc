@@ -193,7 +193,10 @@ const DEFAULT=[
 const BOWLS=[{id:"m015",cat:"plat",group:"본식",name:"비빔밥",price:19,order:150},{id:"m021",cat:"plat",group:"본식",name:"덮밥",price:18,order:155}];
 const WINES=[["w01","와인 잔 15cl",5],["w02","레드 · Côtes-du-Rhône",23],["w03","레드 · Bordeaux",21],["w04","화이트 · Chardonnay",22],["w05","화이트 · Sauvignon",19],["w06","로제 · Côtes-de-Provence",24]]
   .map(([id,name,price],i)=>({id,cat:"drink",group:"와인",name,price,order:901+i}));
-const defaultItems=()=>lunchItems().concat(DEFAULT.map(([cat,group,name,price],i)=>{const n=i<14?i+1:i+12;return {id:"m"+String(n).padStart(3,"0"),cat,group,name,price,order:n*10}}),BOWLS,WINES).sort((a,b)=>a.order-b.order);
+/* 모해 한상(2인) 1인 추가 — 기본은 2인 가격의 절반, 메뉴 편집에서 바꿀 수 있음 */
+const EXTRA=[["x01","서울 불고기 +1인",19.5],["x02","서울 샤브샤브 +1인",20],["x03","치즈 닭갈비 +1인",19.5],["x04","삼겹살 +1인",19.5]]
+  .map(([id,name,price],i)=>({id,cat:"signature",group:"1인 추가",name,price,order:5000+i}));
+const defaultItems=()=>lunchItems().concat(DEFAULT.map(([cat,group,name,price],i)=>{const n=i<14?i+1:i+12;return {id:"m"+String(n).padStart(3,"0"),cat,group,name,price,order:n*10}}),BOWLS,WINES,EXTRA).sort((a,b)=>a.order-b.order);
 
 function loadMenu(){try{let m=JSON.parse(localStorage.getItem("mohae-menu")||"null");
   if(Array.isArray(m)&&m.length){
@@ -206,8 +209,10 @@ function loadMenu(){try{let m=JSON.parse(localStorage.getItem("mohae-menu")||"nu
       try{localStorage.setItem("mohae-menu-v","5");localStorage.setItem("mohae-menu",JSON.stringify(m))}catch(e){}}
     if(v<6){if(!m.some(x=>x.id==="w01"))m=m.concat(WINES);
       try{localStorage.setItem("mohae-menu-v","6");localStorage.setItem("mohae-menu",JSON.stringify(m))}catch(e){}}
+    if(v<7){if(!m.some(x=>x.id==="x01"))m=m.concat(EXTRA);
+      try{localStorage.setItem("mohae-menu-v","7");localStorage.setItem("mohae-menu",JSON.stringify(m))}catch(e){}}
     return m}}catch(e){}
-  try{localStorage.setItem("mohae-menu-v","6")}catch(e){}return defaultItems()}
+  try{localStorage.setItem("mohae-menu-v","7")}catch(e){}return defaultItems()}
 let menu=loadMenu();
 const live=true;
 let state={tab:"lunch",people:2,cart:{},order:[]};
